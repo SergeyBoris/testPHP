@@ -27,11 +27,20 @@ if (!$user_id) {
                 $error = 'пароли не совпадают';
             }
             if ($_POST['username'] !== $current_username && empty($error)) {
-                $stmt = $mysqli->prepare('UPDATE users SET username = ? WHERE id = ? ');
-                $stmt->bind_param('si', $_POST['username'], $user_id);
-                $stmt->execute();
-                $success = 'Логин изменен успешно';
-                $current_username = $_POST['username'];
+                if (!validateEmail($_POST['username'])) {
+                    if (!validatePhone($_POST['username'])) {
+                        $error = 'Невалидное поле логина (нужен телефон либо Email)';
+                    } else {
+                        $valid_username = validatePhone($_POST['username']);
+                    }
+                }
+                if (empty($error)) {
+                    $stmt = $mysqli->prepare('UPDATE users SET username = ? WHERE id = ? ');
+                    $stmt->bind_param('si', $_POST['username'], $user_id);
+                    $stmt->execute();
+                    $success = 'Логин изменен успешно';
+                    $current_username = $_POST['username'];
+                }
 
             }
             if ($_POST['name'] !== $current_name && empty($error)) {

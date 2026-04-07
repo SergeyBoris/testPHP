@@ -1,4 +1,5 @@
 <?php
+
 include 'header.php';
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
@@ -10,6 +11,13 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = $_POST['username'];
     $password = $_POST['password'];
+    if(!validateEmail($username)){
+        if(!validatePhone($username)){
+            $error = 'Невалидное поле логина (нужен телефон либо Email)';
+        }else{
+            $username = validatePhone($username);
+        }
+    }
 
     if (empty($username) || empty($password)) {
         $error = 'Пожалуйста, заполните все поля';
